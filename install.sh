@@ -1,0 +1,42 @@
+#!/bin/bash
+# Run from the repo after git clone or git pull. Safe to re-run.
+set -e
+REPO="$(cd "$(dirname "$0")" && pwd)"
+OSK="$HOME/OpenSatKit-master"
+
+link() {  # link <path in repo> <path in OSK>
+  src="$REPO/$1"; dst="$OSK/$2"
+  [ -L "$dst" ] && return 0
+  [ -e "$dst" ] && mv "$dst" "$dst.orig"
+  ln -s "$src" "$dst"
+  echo "linked $2"
+}
+
+# --- links: add one line per new app or COSMOS target ---
+link example cfs/apps/example
+link EXAMPLE_target cosmos/config/targets/EXAMPLE
+link cosmos_tools/example_tbl.txt cosmos/config/tools/table_manager/example_tbl.txt
+
+# --- build: add the app to both target app lists ---
+TC="$OSK/cfs/osk_defs/targets.cmake"
+for app in example; do
+  for n in 1 2; do
+    if ! grep -Eq "^SET\(TGT${n}_APPLIST .*\b${app}\b" "$TC"; then
+      sed -i -E "s/^(SET\(TGT${n}_APPLIST .*)\)/\1 ${app})/" "$TC"
+      echo "added $app to TGT${n}_APPLIST"
+    fi
+  done
+done
+
+# --- startup: start the app at boot (cfsat) ---
+SCR="$OSK/cfs/osk_defs/cfsat_cfe_es_startup.scr"
+LINE="CFE_APP, /cf/example.so,      EXAMPLE_AppMain,     EXAMPLE,       90,   16384, 0x0, 0;"
+if ! grep -q "^CFE_APP, */cf/example.so" "$SCR"; then
+  if grep -q "Auto generated" "$SCR"; then
+    sed -i "/Auto generated/i $LINE" "$SCR"
+  else
+    echo "$LINE" >> "$SCR"
+  fi
+  echo "added example to startup script"
+fi
+echo "done. Fully restart COSMOS."
