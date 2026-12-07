@@ -39,4 +39,16 @@ if ! grep -q "^CFE_APP, */cf/example.so" "$SCR"; then
   fi
   echo "added example to startup script"
 fi
+
+# --- server: route EXAMPLE commands and telemetry ---
+SRV="$OSK/cosmos/config/tools/cmd_tlm_server/cmd_tlm_server.txt"
+if ! grep -Eq "^[[:space:]]*TARGET[[:space:]]+EXAMPLE\b" "$SRV"; then
+  if grep -q "#</cfs_kit>" "$SRV"; then
+    sed -i "/#<\/cfs_kit>/i \\  TARGET  EXAMPLE\n" "$SRV"
+  else
+    echo "  TARGET  EXAMPLE" >> "$SRV"
+  fi
+  echo "added TARGET EXAMPLE to cmd_tlm_server.txt"
+fi
+
 echo "done. Fully restart COSMOS."
