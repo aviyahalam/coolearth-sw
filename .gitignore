@@ -2,3 +2,5 @@
 *.so
 *.a
 build/
+*.orig
+*.bak
