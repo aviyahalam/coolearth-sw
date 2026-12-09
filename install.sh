@@ -29,16 +29,34 @@ for app in example; do
 done
 
 # --- startup: start the app at boot (cfsat) ---
-SCR="$OSK/cfs/osk_defs/cfsat_cfe_es_startup.scr"
+# cFE stops parsing the startup script at the first line starting with '!',
+# so the EXAMPLE line must come before it.
 LINE="CFE_APP, /cf/example.so,      EXAMPLE_AppMain,     EXAMPLE,       90,   16384, 0x0, 0;"
-if ! grep -q "^CFE_APP, */cf/example.so" "$SCR"; then
-  if grep -q "Auto generated" "$SCR"; then
-    sed -i "/Auto generated/i $LINE" "$SCR"
+
+patch_startup() {
+  local scr="$1" n cnt line first
+  [ -f "$scr" ] || return 0
+  cp -n "$scr" "$scr.orig"
+  sed -i '/^CFE_APP, *\/cf\/example\.so/d' "$scr"
+  n=$(grep -n '^!' "$scr" | head -1 | cut -d: -f1)
+  if [ -n "$n" ]; then
+    sed -i "${n}i $LINE" "$scr"
   else
-    echo "$LINE" >> "$SCR"
+    echo "$LINE" >> "$scr"
   fi
-  echo "added example to startup script"
-fi
+  cnt=$(grep -c '^CFE_APP, */cf/example\.so' "$scr")
+  line=$(grep -n '^CFE_APP, */cf/example\.so' "$scr" | head -1 | cut -d: -f1)
+  first=$(grep -n '^!' "$scr" | head -1 | cut -d: -f1)
+  if [ "$cnt" -ne 1 ] || { [ -n "$first" ] && [ "$line" -ge "$first" ]; }; then
+    echo "ERROR: EXAMPLE startup line wrong in $scr" >&2
+    exit 1
+  fi
+  echo "startup script OK: $scr"
+}
+
+[ -f "$OSK/cfs/osk_defs/cfsat_cfe_es_startup.scr" ] || { echo "missing source startup script" >&2; exit 1; }
+patch_startup "$OSK/cfs/osk_defs/cfsat_cfe_es_startup.scr"
+patch_startup "$OSK/cfs/build/exe/cfsat/cf/cfe_es_startup.scr"
 
 # --- server: route EXAMPLE commands and telemetry ---
 SRV="$OSK/cosmos/config/tools/cmd_tlm_server/cmd_tlm_server.txt"
