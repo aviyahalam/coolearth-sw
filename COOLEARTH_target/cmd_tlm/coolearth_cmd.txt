@@ -1,0 +1,13 @@
+<% require 'osk_config' %>
+
+COMMAND COOLEARTH NOOP <%= Osk::Cfg.processor_endian %> "No-op"
+  <%= Osk::Cfg.cmd_hdr("COOLEARTH", "0x1A10", 0, 0) %>
+
+COMMAND COOLEARTH RESET_CTRS <%= Osk::Cfg.processor_endian %> "Reset command counters"
+  <%= Osk::Cfg.cmd_hdr("COOLEARTH", "0x1A10", 1, 0) %>
+
+COMMAND COOLEARTH SET_NOMINAL <%= Osk::Cfg.processor_endian %> "Leave SAFE (rejected while hot)"
+  <%= Osk::Cfg.cmd_hdr("COOLEARTH", "0x1A10", 2, 0) %>
+
+COMMAND COOLEARTH SET_SAFE <%= Osk::Cfg.processor_endian %> "Enter SAFE by hand"
+  <%= Osk::Cfg.cmd_hdr("COOLEARTH", "0x1A10", 3, 0) %>

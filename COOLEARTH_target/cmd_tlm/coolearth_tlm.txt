@@ -1,0 +1,15 @@
+<% require 'osk_config' %>
+
+TELEMETRY COOLEARTH HK_TLM_PKT <%= Osk::Cfg.processor_endian %> "CoolEarth housekeeping"
+  <%= Osk::Cfg.tlm_hdr("COOLEARTH", "0x0A10") %>
+  APPEND_ITEM CMD_VALID_COUNT   8 UINT  "Accepted commands"
+  APPEND_ITEM CMD_ERROR_COUNT   8 UINT  "Rejected commands"
+  APPEND_ITEM MODE              8 UINT  "Operating mode"
+    STATE NOMINAL 0
+    STATE SAFE    1
+  APPEND_ITEM SAFE_ENTRY_COUNT  8 UINT  "Automatic SAFE entries"
+  APPEND_ITEM TEMPERATURE_C    32 FLOAT "CPU temperature, deg C"
+    FORMAT_STRING "%0.1f"
+  APPEND_ITEM CPU_MHZ          16 UINT  "CPU clock when the packet was sent"
+  APPEND_ITEM TEMP_VALID        8 UINT  "1 = sensor read OK"
+  APPEND_ITEM SPARE             8 UINT  "Padding"
